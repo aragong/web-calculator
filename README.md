@@ -7,6 +7,26 @@
 
 Web calculator application with FastAPI backend and Reflex frontend. Built with async-first architecture, full observability, and comprehensive testing.
 
+## 🎨 UI Preview
+
+![Calculadora Web - Diseño Moderno](docs/images/calculator-ui.svg)
+
+*Interfaz moderna de la calculadora con tema oscuro, historial de operaciones y animaciones fluidas*
+
+### ✨ Características de la UI
+
+- **Tema Oscuro Premium** - Diseño neomórfico con gradientes sutiles
+- **Historial de Operaciones** - Panel lateral con todas las operaciones realizadas
+- **Animaciones Suaves** - Transiciones y efectos hover en todos los botones
+- **Vista Previa de Operaciones** - Muestra la operación actual antes del resultado
+- **Manejo Visual de Errores** - Alertas con iconos para errores de cálculo
+- **Botones Especiales**:
+  - 🔢 Números del 0-9 con efecto 3D
+  - ➕ Operadores básicos (+, -, ×, ÷)
+  - 🔧 Funciones avanzadas (^, %)
+  - ⌫ Backspace para borrar dígito por dígito
+  - 🕐 Historial con timestamps
+
 ## 📋 Overview
 
 Web calculator with RESTful API and modern web interface:
@@ -165,10 +185,12 @@ reflex run
 ```
 
 This will start:
-- **Frontend UI**: http://localhost:3000
-- **Reflex Backend**: http://localhost:8001
+
+- **Frontend UI**: <http://localhost:3000>
+- **Reflex Backend**: <http://localhost:8001>
 
 **Prerequisites**:
+
 1. Install system package: `sudo apt-get install -y unzip` (Linux only)
 2. FastAPI must be running on port 8000 (`uvicorn calculator_api.main:app --app-dir src`)
 
