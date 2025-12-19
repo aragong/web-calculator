@@ -1,5 +1,5 @@
 [project]
-name = "template-lib"
+name = "calculator-lib"
 version = "0.1.1"
 description = "Library for data processing"
 readme = "../../README.md"

@@ -1,44 +1,51 @@
-# FastAPI Library Template
+# Web Calculator 🧮
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.121+-green.svg)](https://fastapi.tiangolo.com)
+[![Reflex](https://img.shields.io/badge/Reflex-0.6+-purple.svg)](https://reflex.dev)
 [![License](https://img.shields.io/badge/License-CC--BY--NC--ND--4.0-orange.svg)](LICENSE)
 
-Production-ready FastAPI monorepo template with built-in observability, async-first architecture, and comprehensive testing support.
+Web calculator application with FastAPI backend and Reflex frontend. Built with async-first architecture, full observability, and comprehensive testing.
 
 ## 📋 Overview
 
-This template provides a complete foundation for building FastAPI applications with:
+Web calculator with RESTful API and modern web interface:
 
-- **Monorepo workspace structure** - Separate API and library packages managed by `uv`
-- **OpenTelemetry integration** - Full observability with traces, logs, and metrics
-- **Async-first design** - Built for high-performance async operations
-- **Type safety** - Pydantic models and type hints throughout
-- **Dev container ready** - Complete development environment with VS Code
-- **Production tested** - Battle-tested patterns and best practices
+- **Calculator Operations** - Add, subtract, multiply, divide, power, modulo
+- **FastAPI Backend** - RESTful endpoints with automatic OpenAPI documentation
+- **Reflex Frontend** - Modern, reactive web UI for calculator operations
+- **Monorepo Structure** - Separate API and library packages managed by `uv`
+- **Full Validation** - Error handling for division by zero, invalid operations
+- **OpenTelemetry** - Built-in observability with traces and logs
+- **Comprehensive Tests** - Unit tests for operations, E2E tests for API
+- **Type Safety** - Pydantic models and type hints throughout
 
 ### Architecture
 
 ```text
 src/
-├── template_api/          # FastAPI web service
-│   ├── main.py           # Application entry point
+├── calculator_api/        # FastAPI web service + Reflex frontend
+│   ├── main.py           # FastAPI application entry point
+│   ├── calculator_app.py # Reflex web UI application
 │   ├── config/           # Environment configuration
 │   ├── core/             # Telemetry, middleware, utilities
 │   ├── routers/          # API endpoint definitions
-│   │   └── test.py       # Example test router
-│   ├── services/         # Business logic layer
+│   │   ├── calculator.py # Calculator operations endpoints
+│   │   └── test.py       # Health check and test endpoints
 │   ├── models/           # Pydantic data models
+│   │   └── calculator.py # Calculator request/response models
 │   └── tests/            # API tests
-│       ├── e2e/          # End-to-end tests (no mocking)
+│       ├── e2e/          # End-to-end API tests (no mocking)
+│       │   └── test_calculator_api.py
 │       └── unit/         # Unit tests (fast, isolated)
 │
-└── template_lib/          # Reusable library package
-    ├── models/           # Shared data models
-    ├── services/         # Data processing logic
+└── calculator_lib/        # Reusable calculator logic
+    ├── services/         # Core calculator operations
+    │   └── calculator.py # Math operations (add, subtract, etc.)
     └── tests/            # Library tests
         ├── e2e/          # End-to-end tests
-        └── unit/         # Unit tests
+        └── unit/         # Unit tests for math operations
+            └── test_calculator.py
 ```
 
 ## 🎯 Using This Template
@@ -120,6 +127,10 @@ cp .env .env.local
 ### Installation
 
 ```bash
+# Clone repository
+git clone <repository-url>
+cd web-calculator
+
 # Create and activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
@@ -131,19 +142,37 @@ uv sync --frozen
 pip install -e ".[dev]"
 ```
 
-### Running the API
+### Running the Application
+
+#### Option 1: FastAPI Backend Only
 
 ```bash
 # Development server with auto-reload
-python -m uvicorn template_api.main:app --app-dir src --reload
+python -m uvicorn calculator_api.main:app --app-dir src --reload
 
 # Custom host/port
-python -m uvicorn template_api.main:app --app-dir src --host 0.0.0.0 --port 8080 --reload
+python -m uvicorn calculator_api.main:app --app-dir src --host 0.0.0.0 --port 8080 --reload
 ```
 
-**Important**: The `--app-dir src` flag is required because packages are located in `src/`, not at repo root.
+Visit <http://localhost:8000/docs> for interactive API documentation (Swagger UI).
 
-Visit <http://localhost:8000/docs> for interactive API documentation.
+#### Option 2: Reflex Web UI
+
+```bash
+# Run Reflex frontend (includes API calls to backend)
+# Important: First, make sure FastAPI is running on port 8000
+reflex run
+```
+
+This will start:
+- **Frontend UI**: http://localhost:3000
+- **Reflex Backend**: http://localhost:8001
+
+**Prerequisites**:
+1. Install system package: `sudo apt-get install -y unzip` (Linux only)
+2. FastAPI must be running on port 8000 (`uvicorn calculator_api.main:app --app-dir src`)
+
+**Important**: The `--app-dir src` flag is required because packages are located in `src/`, not at repo root.
 
 ### Running Tests
 
@@ -155,7 +184,8 @@ pytest .
 pytest -v
 
 # Specific test file
-pytest src/template_api/tests/test_api.py -v
+pytest src/calculator_api/tests/e2e/test_calculator_api.py -v
+pytest src/calculator_lib/tests/unit/test_calculator.py -v
 
 # With coverage
 coverage run
@@ -163,32 +193,73 @@ coverage report
 coverage html  # Open htmlcov/index.html
 ```
 
+## 📡 API Endpoints
+
+All calculator endpoints are available at `/v1/public/calculator`:
+
+### Calculator Operations
+
+| Endpoint                      | Method | Description                      | Request Body                                    | Response               |
+|------------------------------|--------|----------------------------------|-------------------------------------------------|------------------------|
+| `/v1/public/calculator/add`      | POST   | Sum multiple numbers             | `{"operands": [10, 5, 3]}`                      | `{"result": 18.0}`     |
+| `/v1/public/calculator/subtract` | POST   | Subtract two numbers             | `{"operand1": 20, "operand2": 7}`               | `{"result": 13.0}`     |
+| `/v1/public/calculator/multiply` | POST   | Multiply multiple numbers        | `{"operands": [3, 4, 2]}`                       | `{"result": 24.0}`     |
+| `/v1/public/calculator/divide`   | POST   | Divide two numbers               | `{"operand1": 20, "operand2": 4}`               | `{"result": 5.0}`      |
+| `/v1/public/calculator/power`    | POST   | Raise base to exponent power     | `{"base": 2, "exponent": 3}`                    | `{"result": 8.0}`      |
+| `/v1/public/calculator/modulo`   | POST   | Calculate modulo (remainder)     | `{"operand1": 17, "operand2": 5}`               | `{"result": 2.0}`      |
+
+### Example Usage
+
+```bash
+# Addition
+curl -X POST "http://localhost:8000/v1/public/calculator/add" \
+  -H "Content-Type: application/json" \
+  -d '{"operands": [10, 5, 3]}'
+
+# Division
+curl -X POST "http://localhost:8000/v1/public/calculator/divide" \
+  -H "Content-Type: application/json" \
+  -d '{"operand1": 20, "operand2": 4}'
+
+# Power
+curl -X POST "http://localhost:8000/v1/public/calculator/power" \
+  -H "Content-Type: application/json" \
+  -d '{"base": 2, "exponent": 3}'
+```
+
+### Error Handling
+
+The API provides detailed error messages:
+
+- **400 Bad Request**: Invalid operation (e.g., division by zero, 0^0)
+- **413 Request Entity Too Large**: Result too large to represent
+- **422 Unprocessable Entity**: Invalid input format or missing fields
+- **500 Internal Server Error**: Unexpected calculation error
+
 ## 🌐 Environment Variables
 
-All environment variables are managed in [src/template_api/config/env.py](src/template_api/config/env.py).
+All environment variables are managed in [src/calculator_api/config/env.py](src/calculator_api/config/env.py).
 
 ### Required Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `APP_ENVIRONMENT` | `local` | Environment mode: `local`, `development`, or `production` |
-| `API_PREFIX` | `/v1/public` | API route prefix (e.g., `/v1/public`) |
+| Variable          | Default      | Description                                                |
+|-------------------|--------------|------------------------------------------------------------|
+| `APP_ENVIRONMENT` | `local`      | Environment mode: `local`, `development`, or `production`  |
+| `API_PREFIX`      | `/v1/public` | API route prefix                                           |
 
 ### Optional Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `API_ROOT_PATH` | `/template-api` | Root path for proxy deployments |
-| `TMP_DIR` | `tmp` | Temporary files directory |
-| `EXPORT_TRACES` | `false` | Enable OpenTelemetry trace export |
-| `OTEL_SERVICE_VERSION` | `0.2.3` | Service version for telemetry |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://host.docker.internal:5341/ingest/otlp/v1` | OTLP collector endpoint |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | Protocol: `grpc` or `http/protobuf` |
-| `OTEL_PYTHON_LOG_CORRELATION` | `true` | Enable log correlation with traces |
-| `OTEL_PYTHON_LOG_LEVEL` | `debug` | Python logging level for OpenTelemetry |
-| `OTEL_PYTHON_LOG_FORMAT` | `"'%(asctime).19s %(levelname)8s - %(message)s [%(name)s.py:%(lineno)d]'"` | Python log format string |
-| `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` | `static` | FastAPI-specific excluded URLs |
-| `OTEL_PYTHON_EXCLUDED_URLS` | `/,/template-api,/static,/docs,/openapi.json,/favicon.ico,/redoc` | Comma-separated paths to exclude from tracing |
+| Variable                           | Default                                                 | Description                                  |
+|------------------------------------|---------------------------------------------------------|----------------------------------------------|
+| `API_ROOT_PATH`                    | `/calculator-api`                                       | Root path for proxy deployments              |
+| `TMP_DIR`                          | `tmp`                                                   | Temporary files directory                    |
+| `EXPORT_TRACES`                    | `false`                                                 | Enable OpenTelemetry trace export            |
+| `OTEL_SERVICE_VERSION`             | `0.2.3`                                                 | Service version for telemetry                |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`      | `http://host.docker.internal:5341/ingest/otlp/v1`      | OTLP collector endpoint                      |
+| `OTEL_EXPORTER_OTLP_PROTOCOL`      | `http/protobuf`                                         | Protocol: `grpc` or `http/protobuf`          |
+| `OTEL_PYTHON_LOG_CORRELATION`      | `true`                                                  | Enable log correlation with traces           |
+| `OTEL_PYTHON_LOG_LEVEL`            | `debug`                                                 | Python logging level for OpenTelemetry       |
+| `OTEL_PYTHON_EXCLUDED_URLS`        | `/,/calculator-api,/static,/docs,/openapi.json,/redoc` | Paths to exclude from tracing                |
 
 ### Example `.env` File
 
@@ -197,7 +268,7 @@ All environment variables are managed in [src/template_api/config/env.py](src/te
 APP_ENVIRONMENT=local
 
 # Root path for deployment behind a reverse proxy
-API_ROOT_PATH=/template-api
+API_ROOT_PATH=/calculator-api
 API_PREFIX=/v1/public
 
 # Directory path for data
@@ -213,28 +284,27 @@ OTEL_PYTHON_LOG_CORRELATION=true
 OTEL_PYTHON_LOG_LEVEL=debug
 OTEL_PYTHON_LOG_FORMAT="'%(asctime).19s %(levelname)8s - %(message)s [%(name)s.py:%(lineno)d]'"
 OTEL_PYTHON_FASTAPI_EXCLUDED_URLS="static"
-OTEL_PYTHON_EXCLUDED_URLS="/,/template-api,/static,/docs,/openapi.json,/favicon.ico,/redoc"
+OTEL_PYTHON_EXCLUDED_URLS="/,/calculator-api,/static,/docs,/openapi.json,/favicon.ico,/redoc"
 ```
 
 ## 📦 Dependencies
 
 ### Core Dependencies (API)
 
-| Package | Purpose |
-|---------|---------|
-| **FastAPI** ≥0.121.2 | Modern web framework |
-| **Uvicorn** | ASGI server |
-| **Pydantic** | Data validation |
-| **OpenTelemetry** | Distributed tracing and observability |
-| **httpx** | Async HTTP client |
-| **email-validator** | Email validation |
+| Package              | Purpose                                      |
+|----------------------|----------------------------------------------|
+| **FastAPI** ≥0.121.2 | Modern async web framework                   |
+| **Reflex** ≥0.6.8    | Frontend web UI framework                    |
+| **Uvicorn**          | ASGI server                                  |
+| **Pydantic**         | Data validation and serialization            |
+| **OpenTelemetry**    | Distributed tracing and observability        |
+| **httpx**            | Async HTTP client                            |
 
 ### Library Dependencies
 
-| Package | Purpose |
-|---------|---------|
-| **xarray** | Multi-dimensional data processing |
-| **matplotlib** | Data visualization |
+| Package | Purpose                          |
+|---------|----------------------------------|
+| None    | Pure Python calculator functions |
 
 ### Development Tools
 

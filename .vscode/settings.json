@@ -39,5 +39,22 @@
     },
     "[markdown]": {
         "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-    }
+    },
+    "github.copilot.chat.codeGeneration.instructions": [
+        {
+            "file": ".github/instructions/copilot-instructions.md"
+        },
+        {
+            "file": ".github/instructions/architecture-stack.md"
+        },
+        {
+            "file": ".github/instructions/api-design-guidelines.md"
+        },
+        {
+            "file": ".github/instructions/testing-guidelines.md"
+        },
+        {
+            "file": ".github/instructions/readme-guidelines.md"
+        }
+    ]
 }

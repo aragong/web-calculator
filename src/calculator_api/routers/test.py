@@ -2,10 +2,10 @@
 
 import httpx
 import logging
+from calculator_api.config.env import env
+from calculator_lib.services.processing import fake_processing_task
 from fastapi import APIRouter, HTTPException, status
 from opentelemetry import trace
-from template_api.config.env import env
-from template_lib.services.processing import fake_processing_task
 
 logger = logging.getLogger(__name__)
 tracer = trace.get_tracer(__name__)

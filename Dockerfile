@@ -4,7 +4,7 @@
 ARG GITHUB_TOKEN=none_token
 ARG GITHUB_USER=none_user
 
-ARG APP_NAME=fastapi-lib-template
+ARG APP_NAME=web-calculator
 ARG UBUNTU_VERSION=22.04
 ARG USR_NAME=oceanos
 ARG GRP_NAME=ihcantabria
@@ -30,6 +30,7 @@ RUN apt-get install -y perl
 RUN apt-get install -y sudo
 RUN apt-get install -y vim
 RUN apt-get install -y git
+RUN apt-get install -y unzip
 # RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cdo 
 
 RUN apt-get clean
@@ -86,5 +87,5 @@ COPY cert.crt /certificados/cert.crt
 COPY cert.key /certificados/cert.key
 
 # Run the service
-CMD ["uvicorn", "template_api.main:app", "--host", "0.0.0.0", "--port", "443", "--app-dir", "${WORK_DIR}/src", "--ssl-keyfile=/certificados/cert.key", "--ssl-certfile=/certificados/cert.crt"]
+CMD ["uvicorn", "calculator_api.main:app", "--host", "0.0.0.0", "--port", "443", "--app-dir", "${WORK_DIR}/src", "--ssl-keyfile=/certificados/cert.key", "--ssl-certfile=/certificados/cert.crt"]
 

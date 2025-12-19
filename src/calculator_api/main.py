@@ -1,10 +1,11 @@
 import logging
-from template_api.__version__ import __api_name__, __description__, __version__
-from template_api.config.env import env
-from template_api.core.middelware import LoggingMiddleware
-from template_api.core.telemetry import setup_opentelemetry
-from template_api.core.utils import generate_root_html
-from template_api.routers.test import test_router
+from calculator_api.__version__ import __api_name__, __description__, __version__
+from calculator_api.config.env import env
+from calculator_api.core.middelware import LoggingMiddleware
+from calculator_api.core.telemetry import setup_opentelemetry
+from calculator_api.core.utils import generate_root_html
+from calculator_api.routers.calculator import calculator_router
+from calculator_api.routers.test import test_router
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -78,7 +79,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/static", StaticFiles(directory=Path("src/template_api/static").resolve()), name="static")
+app.mount("/static", StaticFiles(directory=Path("src/calculator_api/static").resolve()), name="static")
 
 
 @app.get("/docs", include_in_schema=False)
@@ -105,7 +106,8 @@ async def root() -> HTMLResponse:
 
 
 # Include routers
-app.include_router(test_router)  # Test router first
+app.include_router(calculator_router)  # Calculator router
+app.include_router(test_router)  # Test router
 
 
 if __name__ == "__main__":

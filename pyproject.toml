@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["src/template_api", "src/template_lib"]
+members = ["src/calculator_api", "src/calculator_lib"]
 
 [tool.uv]
 dev-dependencies = [
